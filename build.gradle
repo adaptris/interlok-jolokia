@@ -142,7 +142,7 @@ dependencies {
   implementation ("org.jolokia:jolokia-jsr160")
   
   annotationProcessor ("com.adaptris:interlok-core-apt")
-  umlDoclet("nl.talsmasoftware:umldoclet:2.1.0")
+  umlDoclet("nl.talsmasoftware:umldoclet:2.3.4")
 
   testImplementation ("org.junit.jupiter:junit-jupiter-engine")
   testImplementation ("org.junit.platform:junit-platform-launcher")
