@@ -87,7 +87,6 @@ allprojects {
 }
 
 repositories {
-  mavenCentral()
   if (defaultNexusRepo != "unknown") {
     maven {
       url "$defaultNexusRepo"
@@ -96,6 +95,7 @@ repositories {
   }
   maven { url "$nexusBaseUrl/content/groups/public" }
   maven { url "$nexusBaseUrl/content/groups/interlok" }
+  mavenCentral()
 }
 
 configurations {
