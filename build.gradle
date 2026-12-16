@@ -87,6 +87,7 @@ allprojects {
 }
 
 repositories {
+  mavenLocal()
   mavenCentral()
   if (defaultNexusRepo != "unknown") {
     maven {
@@ -139,11 +140,20 @@ dependencies {
   api (platform("org.eclipse.jetty:jetty-bom"))
   // Since this is all maven now, we should be in a position where SNAPSHOT is auto
   // regarded as CHANGING...
-  api ("com.adaptris:interlok-core")
-  api ("com.adaptris:interlok-common")
+  api ("com.adaptris:interlok-core") {
+    exclude group: "org.eclipse.jetty"
+    exclude group: "org.eclipse.jetty.http2"
+    exclude group: "org.eclipse.jetty.websocket"
+  }
+  api ("com.adaptris:interlok-common") {
+    exclude group: "org.eclipse.jetty"
+    exclude group: "org.eclipse.jetty.http2"
+    exclude group: "org.eclipse.jetty.websocket"
+  }
 
-  implementation ("org.jolokia:jolokia-core")
-  implementation ("org.jolokia:jolokia-jsr160")
+  implementation ("org.eclipse.jetty.ee10:jetty-ee10-servlet")
+  implementation ("org.jolokia:jolokia-server-core")
+  implementation ("org.jolokia:jolokia-service-jsr160")
   
   annotationProcessor ("com.adaptris:interlok-core-apt")
   umlDoclet("nl.talsmasoftware:umldoclet:2.1.0")
@@ -151,7 +161,12 @@ dependencies {
   testImplementation ("org.junit.jupiter:junit-jupiter-engine")
   testImplementation ("org.junit.platform:junit-platform-launcher")
   testImplementation ("org.slf4j:slf4j-simple")
-  testImplementation ("com.adaptris:interlok-stubs") { changing= true }
+  testImplementation ("com.adaptris:interlok-stubs") {
+    changing= true
+    exclude group: "org.eclipse.jetty"
+    exclude group: "org.eclipse.jetty.http2"
+    exclude group: "org.eclipse.jetty.websocket"
+  }
   testImplementation ("org.mockito:mockito-core")
   testImplementation ("org.mockito:mockito-inline")
 
@@ -203,9 +218,11 @@ task offlinePackageList(type: Copy) {
   description 'Build an offline package-list for javadocs'
   group 'Documentation'
 
-  project.configurations.offlineJavadocPackages.collect { dependency ->
-    from(zipTree(dependency)) {
-      into dependency.name
+  doFirst {
+    project.configurations.offlineJavadocPackages.files.each { dependency ->
+      from(zipTree(dependency)) {
+        into dependency.name
+      }
     }
   }
   include "package-list"

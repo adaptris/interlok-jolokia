@@ -2,11 +2,11 @@ package com.adaptris.core.management.jolokia;
 
 import java.time.Duration;
 import java.util.Properties;
+import java.net.Socket;
 
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 
-import com.adaptris.core.management.webserver.JettyServerManager;
 import com.adaptris.interlok.junit.scaffolding.util.PortManager;
 
 public class JolokiaComponentTest {
@@ -23,9 +23,8 @@ public class JolokiaComponentTest {
       jettyConfig.setProperty(FromProperties.JOLOKIA_PORT_CFG_KEY, String.valueOf(portForServer));
       jolokia.init(jettyConfig);
       jolokia.start();
-      Thread.sleep(250);
-      final JettyServerManager mgr = JettyServerManager.getInstance();
-      Awaitility.await().atMost(MAX_STARTUP_WAIT).with().pollInterval(STARTUP_POLL).until(() -> mgr.isStarted());
+      Awaitility.await().atMost(MAX_STARTUP_WAIT).with().pollInterval(STARTUP_POLL)
+          .until(() -> canConnect(portForServer));
     } finally {
       stopAndDestroy(jolokia);
       PortManager.release(portForServer);
@@ -43,9 +42,8 @@ public class JolokiaComponentTest {
       jettyConfig.setProperty(FromProperties.JOLOKIA_PASSWORD_CFG_KEY, "admin");
       jolokia.init(jettyConfig);
       jolokia.start();
-      Thread.sleep(250);
-      final JettyServerManager mgr = JettyServerManager.getInstance();
-      Awaitility.await().atMost(MAX_STARTUP_WAIT).with().pollInterval(STARTUP_POLL).until(() -> mgr.isStarted());
+      Awaitility.await().atMost(MAX_STARTUP_WAIT).with().pollInterval(STARTUP_POLL)
+          .until(() -> canConnect(portForServer));
     } finally {
       stopAndDestroy(jolokia);
       PortManager.release(portForServer);
@@ -59,6 +57,14 @@ public class JolokiaComponentTest {
         component.destroy();
       }
     } catch (Exception e) {
+    }
+  }
+
+  private boolean canConnect(int port) {
+    try (Socket ignored = new Socket("127.0.0.1", port)) {
+      return true;
+    } catch (Exception e) {
+      return false;
     }
   }
 

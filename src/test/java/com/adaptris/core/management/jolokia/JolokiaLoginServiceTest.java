@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.function.Function;
 
 import org.eclipse.jetty.security.RolePrincipal;
 import org.eclipse.jetty.security.UserPrincipal;
-import org.eclipse.jetty.server.UserIdentity;
+import org.eclipse.jetty.security.UserIdentity;
+import org.eclipse.jetty.server.Session;
 import org.eclipse.jetty.util.security.Credential;
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +20,7 @@ import com.adaptris.security.exc.PasswordException;
 import com.adaptris.security.password.Password;
 
 public class JolokiaLoginServiceTest {
+  private static final Function<Boolean, Session> NO_SESSION = (create) -> null;
 
   @Test
   public void testLoadRoleInfo() throws PasswordException {
@@ -71,7 +74,7 @@ public class JolokiaLoginServiceTest {
   public void testLogin() throws PasswordException {
     JolokiaLoginService jolokiaLoginService = newJolokiaLoginService();
 
-    UserIdentity userIdentity = jolokiaLoginService.login("username", Credential.getCredential("password"), null);
+    UserIdentity userIdentity = jolokiaLoginService.login("username", Credential.getCredential("password"), null, NO_SESSION);
 
     assertNotNull(userIdentity);
   }
@@ -80,7 +83,7 @@ public class JolokiaLoginServiceTest {
   public void testLoginInvalidCredential() throws PasswordException {
     JolokiaLoginService jolokiaLoginService = newJolokiaLoginService();
 
-    UserIdentity userIdentity = jolokiaLoginService.login("username", Credential.getCredential("invalid"), null);
+    UserIdentity userIdentity = jolokiaLoginService.login("username", Credential.getCredential("invalid"), null, NO_SESSION);
 
     assertNull(userIdentity);
   }

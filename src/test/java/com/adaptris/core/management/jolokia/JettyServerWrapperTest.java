@@ -4,8 +4,6 @@ import org.eclipse.jetty.server.Server;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import com.adaptris.core.management.webserver.JettyServerManager;
-
 public class JettyServerWrapperTest {
 
   @Test
@@ -29,7 +27,6 @@ public class JettyServerWrapperTest {
       wrapper.start();
     } finally {
       stopAndDestroy(server);
-      JettyServerManager.getInstance().removeServer(JettyServerWrapperImpl.SERVER_ID);
     }
   }
 
@@ -43,7 +40,6 @@ public class JettyServerWrapperTest {
       wrapper.start();
     } finally {
       stopAndDestroy(server);
-      JettyServerManager.getInstance().removeServer(JettyServerWrapperImpl.SERVER_ID);
     }
   }
 
@@ -54,15 +50,11 @@ public class JettyServerWrapperTest {
     Mockito.doThrow(new RuntimeException()).when(server).start();
     Mockito.doThrow(new RuntimeException()).when(server).stop();
     Mockito.doThrow(new RuntimeException()).when(server).destroy();
-    try {
-      JettyServerWrapperImpl wrapper = new JettyServerWrapperImpl(server);
-      wrapper.register();
-      wrapper.start(); // throws an exception which is then eaten quietly
-      wrapper.stop();
-      wrapper.destroy();
-    } finally {
-      JettyServerManager.getInstance().removeServer(JettyServerWrapperImpl.SERVER_ID);
-    }
+    JettyServerWrapperImpl wrapper = new JettyServerWrapperImpl(server);
+    wrapper.register();
+    wrapper.start(); // throws an exception which is then eaten quietly
+    wrapper.stop();
+    wrapper.destroy();
   }
 
   static void stopAndDestroy(Server c) {
