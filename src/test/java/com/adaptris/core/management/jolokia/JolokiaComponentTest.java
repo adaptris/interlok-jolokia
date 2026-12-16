@@ -1,13 +1,19 @@
 package com.adaptris.core.management.jolokia;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.time.Duration;
+import java.util.concurrent.BrokenBarrierException;
 import java.util.Properties;
 import java.net.Socket;
 
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 import com.adaptris.interlok.junit.scaffolding.util.PortManager;
+import com.adaptris.core.util.ManagedThreadFactory;
 
 public class JolokiaComponentTest {
 
@@ -44,6 +50,27 @@ public class JolokiaComponentTest {
       jolokia.start();
       Awaitility.await().atMost(MAX_STARTUP_WAIT).with().pollInterval(STARTUP_POLL)
           .until(() -> canConnect(portForServer));
+    } finally {
+      stopAndDestroy(jolokia);
+      PortManager.release(portForServer);
+    }
+  }
+
+  @Test
+  public void testStartHandlesWorkerBarrierException() throws Exception {
+    JolokiaComponent jolokia = new JolokiaComponent();
+    int portForServer = PortManager.nextUnusedPort(18080);
+    Properties jettyConfig = new Properties();
+    jettyConfig.setProperty(FromProperties.JOLOKIA_PORT_CFG_KEY, String.valueOf(portForServer));
+    jolokia.init(jettyConfig);
+    try (MockedStatic<ManagedThreadFactory> managedThreadFactory = Mockito.mockStatic(ManagedThreadFactory.class)) {
+      managedThreadFactory.when(() -> ManagedThreadFactory.createThread(Mockito.anyString(), Mockito.any(Runnable.class)))
+          .thenAnswer(invocation -> new Thread(() -> {
+            Thread.currentThread().interrupt();
+            ((Runnable) invocation.getArgument(1)).run();
+          }));
+
+      assertThrows(BrokenBarrierException.class, jolokia::start);
     } finally {
       stopAndDestroy(jolokia);
       PortManager.release(portForServer);

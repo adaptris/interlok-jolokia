@@ -1,10 +1,20 @@
 package com.adaptris.core.management.jolokia;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import org.eclipse.jetty.server.Server;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import com.adaptris.core.management.webserver.JettyServerManager;
+
 public class JettyServerWrapperTest {
+
+  @AfterEach
+  public void resetServerManagerStub() {
+    JettyServerManager.reset();
+  }
 
   @Test
   public void testDefaultMethods() throws Exception {
@@ -55,6 +65,29 @@ public class JettyServerWrapperTest {
     wrapper.start(); // throws an exception which is then eaten quietly
     wrapper.stop();
     wrapper.destroy();
+  }
+
+  @Test
+  public void testRegisterAndDestroyInvokesServerManager() {
+    Server server = Mockito.mock(Server.class);
+    JettyServerWrapperImpl wrapper = new JettyServerWrapperImpl(server);
+
+    wrapper.register();
+    wrapper.destroy();
+
+    assertEquals("removeServer", JettyServerManager.getLastMethod());
+    assertEquals(JolokiaComponent.class.getSimpleName(), JettyServerManager.getLastAddedServerId());
+    assertEquals(server, JettyServerManager.getLastAddedServer());
+    assertEquals(JolokiaComponent.class.getSimpleName(), JettyServerManager.getLastRemovedServerId());
+  }
+
+  @Test
+  public void testRegisterHandlesServerManagerFailure() {
+    Server server = Mockito.mock(Server.class);
+    JettyServerManager.throwOnGetInstance = true;
+
+    JettyServerWrapperImpl wrapper = new JettyServerWrapperImpl(server);
+    wrapper.register();
   }
 
   static void stopAndDestroy(Server c) {
