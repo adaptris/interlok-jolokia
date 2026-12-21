@@ -13,7 +13,7 @@ Manage Interlok with JMX via an HTTP API.
 
 ## Installation
 
-Drop the **interlok-jolokia.jar** built from this project and its dependencies **jolokia-core.jar**, **jolokia-jsr160** and **json-simple** into your Interlok **lib** directory, then modify your **bootstrap.properties** to make sure the managementComponents property contains all of "**jetty**", "**jmx**", and "**jolokia**".
+Drop the **interlok-jolokia.jar** built from this project and its Jolokia dependencies into your Interlok **lib** directory, then modify your **bootstrap.properties** to make sure the managementComponents property contains all of "**jetty**", "**jmx**", and "**jolokia**".
 
 ```
 managementComponents=jetty:jmx:jolokia
@@ -138,4 +138,3 @@ The context path can be change with the following property in **bootstrap.proper
 ```
 jolokiaContextPath=/jolokia
 ```
-

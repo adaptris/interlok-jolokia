@@ -4,13 +4,12 @@ import org.eclipse.jetty.server.Server;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.adaptris.core.management.webserver.JettyServerManager;
-
 class JettyServerWrapperImpl implements JettyServerWrapper {
 
   protected transient Logger log = LoggerFactory.getLogger(this.getClass().getName());
   private static final String FRIENDLY_NAME = JolokiaComponent.class.getSimpleName();
   protected static final String SERVER_ID = JolokiaComponent.class.getSimpleName();
+  private static final String METHOD_ADD_SERVER = "addServer";
 
   private Server server;
 
@@ -20,7 +19,7 @@ class JettyServerWrapperImpl implements JettyServerWrapper {
 
   @Override
   public void register() {
-    JettyServerManager.getInstance().addServer(SERVER_ID, server);
+    invokeServerManager(METHOD_ADD_SERVER, SERVER_ID, server);
   }
 
   @Override
@@ -50,11 +49,25 @@ class JettyServerWrapperImpl implements JettyServerWrapper {
   @Override
   public void destroy() {
     try {
-      JettyServerManager.getInstance().removeServer(SERVER_ID);
+      invokeServerManager("removeServer", SERVER_ID);
       server.destroy();
       log.debug("{} Destroyed", FRIENDLY_NAME);
     } catch (final Exception ex) {
       log.error("Exception while destroying Jolokia(Jetty)", ex);
+    }
+  }
+
+  private void invokeServerManager(String methodName, Object... args) {
+    try {
+      Class<?> managerType = Class.forName("com.adaptris.core.management.webserver.JettyServerManager");
+      Object manager = managerType.getMethod("getInstance").invoke(null);
+      if (METHOD_ADD_SERVER.equals(methodName)) {
+        managerType.getMethod(METHOD_ADD_SERVER, String.class, Server.class).invoke(manager, args);
+      } else {
+        managerType.getMethod("removeServer", String.class).invoke(manager, args);
+      }
+    } catch (Exception | LinkageError ex) {
+      log.debug("JettyServerManager unavailable for method {}", methodName, ex);
     }
   }
 

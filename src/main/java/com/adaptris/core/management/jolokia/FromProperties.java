@@ -19,21 +19,20 @@ import java.util.Properties;
 
 import org.eclipse.jetty.http.HttpCompliance;
 import org.eclipse.jetty.security.Authenticator;
-import org.eclipse.jetty.security.ConstraintMapping;
-import org.eclipse.jetty.security.ConstraintSecurityHandler;
+import org.eclipse.jetty.security.Constraint;
 import org.eclipse.jetty.security.LoginService;
 import org.eclipse.jetty.security.SecurityHandler;
 import org.eclipse.jetty.security.authentication.BasicAuthenticator;
+import org.eclipse.jetty.ee10.servlet.security.ConstraintMapping;
+import org.eclipse.jetty.ee10.servlet.security.ConstraintSecurityHandler;
 import org.eclipse.jetty.server.Handler;
 import org.eclipse.jetty.server.HttpConfiguration;
 import org.eclipse.jetty.server.HttpConnectionFactory;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
-import org.eclipse.jetty.server.handler.HandlerCollection;
-import org.eclipse.jetty.servlet.ServletContextHandler;
-import org.eclipse.jetty.servlet.ServletHolder;
-import org.eclipse.jetty.util.security.Constraint;
+import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee10.servlet.ServletHolder;
 import org.eclipse.jetty.util.thread.QueuedThreadPool;
 import org.eclipse.jetty.util.thread.ThreadPool;
 
@@ -63,16 +62,9 @@ final class FromProperties extends ServerBuilder {
     configureThreadPool(server.getThreadPool());
     server.addConnector(createConnector(server));
 
-    // Setting up handler collection
-    final HandlerCollection handlerCollection = new HandlerCollection();
-
     final ContextHandlerCollection contextHandlerCollection = new ContextHandlerCollection();
     contextHandlerCollection.addHandler(servletContextHandler());
-
-    handlerCollection.addHandler(securityHandler(contextHandlerCollection));
-    // handlerCollection.addHandler(new DefaultHandler());
-
-    server.setHandler(handlerCollection);
+    server.setHandler(securityHandler(contextHandlerCollection));
     return server;
   }
 
@@ -91,7 +83,7 @@ final class FromProperties extends ServerBuilder {
       securityHandler.addConstraintMapping(constraintMapping);
     } else {
       // https://github.com/adaptris/interlok/pull/788
-      securityHandler.setAuthenticatorFactory((server, context, configuration, identityService, loginService) -> null);
+      securityHandler.setAuthenticatorFactory((server, context, configuration) -> null);
     }
 
     securityHandler.setHandler(handler);
@@ -100,12 +92,8 @@ final class FromProperties extends ServerBuilder {
   }
 
   private ConstraintMapping constraint() {
-    Constraint constraint = new Constraint();
-    constraint.setName("jolokia");
-    constraint.setRoles(new String[] { "jolokia" });
-    constraint.setAuthenticate(true);
-
     ConstraintMapping constraintMapping = new ConstraintMapping();
+    Constraint constraint = Constraint.from("jolokia", Constraint.Authorization.SPECIFIC_ROLE, "jolokia");
     constraintMapping.setConstraint(constraint);
     constraintMapping.setPathSpec(JOLOKIA_SERVLET_PATH);
     return constraintMapping;
@@ -119,7 +107,7 @@ final class FromProperties extends ServerBuilder {
   }
 
   private ServletHolder jolokiaServlet() {
-    ServletHolder servletHolder = new ServletHolder("jolokia-agent", org.jolokia.http.AgentServlet.class);
+    ServletHolder servletHolder = new ServletHolder("jolokia-agent", org.jolokia.server.core.http.AgentServlet.class);
 
     /*
      * Debugging state after startup. Can be changed via the Config MBean during runtime. Default false
@@ -243,11 +231,8 @@ final class FromProperties extends ServerBuilder {
     httpConfig.setSendDateHeader(true);
     httpConfig.setSendServerVersion(true);
     httpConfig.setHeaderCacheSize(512);
-    httpConfig.setDelayDispatchUntilContent(true);
     httpConfig.setMaxErrorDispatches(10);
     // httpConfig.setBlockingTimeout(-1);
-    httpConfig.setMinRequestDataRate(-1);
-    httpConfig.setMinResponseDataRate(-1);
     httpConfig.setPersistentConnectionsEnabled(true);
     return httpConfig;
   }
