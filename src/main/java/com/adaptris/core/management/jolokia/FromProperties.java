@@ -231,11 +231,8 @@ final class FromProperties extends ServerBuilder {
     httpConfig.setSendDateHeader(true);
     httpConfig.setSendServerVersion(true);
     httpConfig.setHeaderCacheSize(512);
-    httpConfig.setDelayDispatchUntilContent(true);
     httpConfig.setMaxErrorDispatches(10);
     // httpConfig.setBlockingTimeout(-1);
-    httpConfig.setMinRequestDataRate(-1);
-    httpConfig.setMinResponseDataRate(-1);
     httpConfig.setPersistentConnectionsEnabled(true);
     return httpConfig;
   }
