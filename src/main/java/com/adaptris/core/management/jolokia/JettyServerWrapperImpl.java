@@ -9,6 +9,7 @@ class JettyServerWrapperImpl implements JettyServerWrapper {
   protected transient Logger log = LoggerFactory.getLogger(this.getClass().getName());
   private static final String FRIENDLY_NAME = JolokiaComponent.class.getSimpleName();
   protected static final String SERVER_ID = JolokiaComponent.class.getSimpleName();
+  private static final String METHOD_ADD_SERVER = "addServer";
 
   private Server server;
 
@@ -18,7 +19,7 @@ class JettyServerWrapperImpl implements JettyServerWrapper {
 
   @Override
   public void register() {
-    invokeServerManager("addServer", SERVER_ID, server);
+    invokeServerManager(METHOD_ADD_SERVER, SERVER_ID, server);
   }
 
   @Override
@@ -60,8 +61,8 @@ class JettyServerWrapperImpl implements JettyServerWrapper {
     try {
       Class<?> managerType = Class.forName("com.adaptris.core.management.webserver.JettyServerManager");
       Object manager = managerType.getMethod("getInstance").invoke(null);
-      if ("addServer".equals(methodName)) {
-        managerType.getMethod("addServer", String.class, Server.class).invoke(manager, args);
+      if (METHOD_ADD_SERVER.equals(methodName)) {
+        managerType.getMethod(METHOD_ADD_SERVER, String.class, Server.class).invoke(manager, args);
       } else {
         managerType.getMethod("removeServer", String.class).invoke(manager, args);
       }

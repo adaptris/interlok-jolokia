@@ -1,6 +1,8 @@
 package com.adaptris.core.management.jolokia;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.eclipse.jetty.server.Server;
 import org.junit.jupiter.api.AfterEach;
@@ -20,10 +22,10 @@ public class JettyServerWrapperTest {
   public void testDefaultMethods() throws Exception {
     JettyServerWrapper wrapper = new JettyServerWrapper() {
     };
-    wrapper.register();
-    wrapper.start();
-    wrapper.stop();
-    wrapper.destroy();
+    assertDoesNotThrow(wrapper::register);
+    assertDoesNotThrow(wrapper::start);
+    assertDoesNotThrow(wrapper::stop);
+    assertDoesNotThrow(wrapper::destroy);
   }
 
   @Test
@@ -87,7 +89,8 @@ public class JettyServerWrapperTest {
     JettyServerManager.throwOnGetInstance = true;
 
     JettyServerWrapperImpl wrapper = new JettyServerWrapperImpl(server);
-    wrapper.register();
+    assertDoesNotThrow(wrapper::register);
+    assertNull(JettyServerManager.getLastMethod());
   }
 
   static void stopAndDestroy(Server c) {

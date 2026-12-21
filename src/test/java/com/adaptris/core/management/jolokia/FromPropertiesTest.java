@@ -1,5 +1,6 @@
 package com.adaptris.core.management.jolokia;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.lang.reflect.Method;
@@ -17,7 +18,7 @@ public class FromPropertiesTest {
     Method configureThreadPool = FromProperties.class.getDeclaredMethod("configureThreadPool", ThreadPool.class);
     configureThreadPool.setAccessible(true);
 
-    configureThreadPool.invoke(fromProperties, Mockito.mock(ThreadPool.class));
+    assertDoesNotThrow(() -> configureThreadPool.invoke(fromProperties, Mockito.mock(ThreadPool.class)));
   }
 
   @Test
