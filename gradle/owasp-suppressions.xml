@@ -2,13 +2,13 @@
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
   <suppress>
     <notes><![CDATA[
-      After upgrading to Jolokia 2.x for Jetty 12 compatibility, CVE-2026-84218 still applies to
-      the optional JSR-160 proxy service artifact. There is currently no newer
-      jolokia-service-jsr160 release than 2.2.9 on Maven Central, so this is a temporary
-      exception pending an upstream fix/release.
-      Follow-up: https://github.com/jolokia/jolokia/issues/1049
+      XStream 1.4.21 is currently the latest public release on Maven Central.
+      Dependency Check reports CVE-2026-154293 and CVE-2026-154294 for this release,
+      but no fixed upstream version is available yet. This suppression is temporary and
+      should be removed once an upstream fix is published and adopted.
     ]]></notes>
-    <packageUrl>pkg:maven/org.jolokia/jolokia-service-jsr160@2.2.9</packageUrl>
-    <cve>CVE-2026-84218</cve>
+    <packageUrl>pkg:maven/com.thoughtworks.xstream/xstream@1.4.21</packageUrl>
+    <cve>CVE-2026-154293</cve>
+    <cve>CVE-2026-154294</cve>
   </suppress>
 </suppressions>

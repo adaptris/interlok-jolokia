@@ -112,6 +112,9 @@ configurations {
   all*.exclude group: 'stax', module: 'stax-api'
   all*.exclude group: 'org.codehaus.woodstox'
   all*.exclude group: 'org.eclipse.jetty.orbit', module: 'javax.mail.glassfish'
+  all*.exclude group: 'org.eclipse.jetty.ee8'
+  all*.exclude group: 'org.eclipse.jetty.toolchain', module: 'jetty-servlet-api'
+  all*.exclude group: 'org.hibernate.javax.persistence', module: 'hibernate-jpa-2.1-api'
   // INTERLOK-3197 exclude old javax.mail
   all*.exclude group: 'com.sun.mail', module: 'javax.mail'
   all*.exclude group: 'javax.validation', module: 'validation-api'
