@@ -10,6 +10,10 @@
 
 Manage Interlok with JMX via an HTTP API.
 
+## Compatibility
+
+This module targets Java 21 and uses Jakarta-aligned Jetty EE10/Jolokia dependencies.
+
 
 ## Installation
 
